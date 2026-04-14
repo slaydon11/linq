@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Assistant</title>
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <div class="app">
+      <header class="top">
+        <div class="brand">
+          <span class="mark" aria-hidden="true"></span>
+          <div class="titles">
+            <h1>Assistant</h1>
+            <p class="sub">Same brain as iMessage — web for now</p>
+          </div>
+        </div>
+        <div class="actions">
+          <button type="button" class="ghost" id="newChat" title="Start a fresh thread">New chat</button>
+          <div class="status" id="status" title="Connection">Ready</div>
+        </div>
+      </header>
+
+      <main class="thread" id="thread" aria-live="polite"></main>
+
+      <footer class="composer">
+        <label class="sr-only" for="msg">Message</label>
+        <textarea
+          id="msg"
+          rows="1"
+          placeholder="Message…"
+          autocomplete="off"
+          autocorrect="on"
+        ></textarea>
+        <button type="button" id="send" class="send">Send</button>
+      </footer>
+    </div>
+    <script type="module" src="/app.js"></script>
+  </body>
+</html>
