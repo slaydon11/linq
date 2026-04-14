@@ -1,8 +1,19 @@
 // Linq Blue V3 API Client
 // Ref: https://apidocs.linqapp.com/models
 
-const BASE_URL = process.env.LINQ_API_BASE_URL || 'https://api.linqapp.com/api/partner/v3';
-const API_TOKEN = process.env.LINQ_API_TOKEN;
+import { env } from '../env.js';
+
+function baseUrl(): string {
+  return env('LINQ_API_BASE_URL') || 'https://api.linqapp.com/api/partner/v3';
+}
+
+function requireToken(): string {
+  const t = env('LINQ_API_TOKEN');
+  if (!t) {
+    throw new Error('LINQ_API_TOKEN not configured');
+  }
+  return t;
+}
 
 // Truncate error messages (especially HTML error pages)
 function truncateError(text: string, maxLen = 100): string {
@@ -35,18 +46,14 @@ export async function getChat(chatId: string): Promise<ChatInfo> {
     return cached;
   }
 
-  if (!API_TOKEN) {
-    throw new Error('LINQ_API_TOKEN not configured');
-  }
-
-  const url = `${BASE_URL}/chats/${chatId}`;
+  const url = `${baseUrl()}/chats/${chatId}`;
 
   console.log(`[linq] Fetching chat info for ${chatId}`);
 
   const response = await fetch(url, {
     method: 'GET',
     headers: {
-      'Authorization': `Bearer ${API_TOKEN}`,
+      'Authorization': `Bearer ${requireToken()}`,
     },
   });
 
@@ -86,11 +93,7 @@ export interface MediaAttachment {
 }
 
 export async function sendMessage(chatId: string, text: string, effect?: MessageEffect, replyTo?: ReplyTo, media?: MediaAttachment[]): Promise<SendMessageResponse> {
-  if (!API_TOKEN) {
-    throw new Error('LINQ_API_TOKEN not configured');
-  }
-
-  const url = `${BASE_URL}/chats/${chatId}/messages`;
+  const url = `${baseUrl()}/chats/${chatId}/messages`;
 
   const extras: string[] = [];
   if (effect) extras.push('effect');
@@ -127,7 +130,7 @@ export async function sendMessage(chatId: string, text: string, effect?: Message
   const response = await fetch(url, {
     method: 'POST',
     headers: {
-      'Authorization': `Bearer ${API_TOKEN}`,
+      'Authorization': `Bearer ${requireToken()}`,
       'Content-Type': 'application/json',
     },
     body: JSON.stringify(body),
@@ -146,18 +149,14 @@ export async function sendMessage(chatId: string, text: string, effect?: Message
 }
 
 export async function renameGroupChat(chatId: string, displayName: string): Promise<void> {
-  if (!API_TOKEN) {
-    throw new Error('LINQ_API_TOKEN not configured');
-  }
-
-  const url = `${BASE_URL}/chats/${chatId}`;
+  const url = `${baseUrl()}/chats/${chatId}`;
 
   console.log(`[linq] Renaming chat ${chatId} to "${displayName}"`);
 
   const response = await fetch(url, {
     method: 'PUT',
     headers: {
-      'Authorization': `Bearer ${API_TOKEN}`,
+      'Authorization': `Bearer ${requireToken()}`,
       'Content-Type': 'application/json',
     },
     body: JSON.stringify({
@@ -175,18 +174,14 @@ export async function renameGroupChat(chatId: string, displayName: string): Prom
 }
 
 export async function setGroupChatIcon(chatId: string, iconUrl: string): Promise<void> {
-  if (!API_TOKEN) {
-    throw new Error('LINQ_API_TOKEN not configured');
-  }
-
-  const url = `${BASE_URL}/chats/${chatId}`;
+  const url = `${baseUrl()}/chats/${chatId}`;
 
   console.log(`[linq] Setting chat ${chatId} icon to ${iconUrl.substring(0, 50)}...`);
 
   const response = await fetch(url, {
     method: 'PUT',
     headers: {
-      'Authorization': `Bearer ${API_TOKEN}`,
+      'Authorization': `Bearer ${requireToken()}`,
       'Content-Type': 'application/json',
     },
     body: JSON.stringify({
@@ -204,18 +199,14 @@ export async function setGroupChatIcon(chatId: string, iconUrl: string): Promise
 }
 
 export async function removeParticipant(chatId: string, handle: string): Promise<void> {
-  if (!API_TOKEN) {
-    throw new Error('LINQ_API_TOKEN not configured');
-  }
-
-  const url = `${BASE_URL}/chats/${chatId}/participants/${encodeURIComponent(handle)}`;
+  const url = `${baseUrl()}/chats/${chatId}/participants/${encodeURIComponent(handle)}`;
 
   console.log(`[linq] Removing participant ${handle} from chat ${chatId}`);
 
   const response = await fetch(url, {
     method: 'DELETE',
     headers: {
-      'Authorization': `Bearer ${API_TOKEN}`,
+      'Authorization': `Bearer ${requireToken()}`,
     },
   });
 
@@ -231,18 +222,14 @@ export async function removeParticipant(chatId: string, handle: string): Promise
 }
 
 export async function shareContactCard(chatId: string): Promise<void> {
-  if (!API_TOKEN) {
-    throw new Error('LINQ_API_TOKEN not configured');
-  }
-
-  const url = `${BASE_URL}/chats/${chatId}/share_contact_card`;
+  const url = `${baseUrl()}/chats/${chatId}/share_contact_card`;
 
   console.log(`[linq] Sharing contact card with chat ${chatId}`);
 
   const response = await fetch(url, {
     method: 'POST',
     headers: {
-      'Authorization': `Bearer ${API_TOKEN}`,
+      'Authorization': `Bearer ${requireToken()}`,
     },
   });
 
@@ -256,18 +243,14 @@ export async function shareContactCard(chatId: string): Promise<void> {
 }
 
 export async function markAsRead(chatId: string): Promise<void> {
-  if (!API_TOKEN) {
-    throw new Error('LINQ_API_TOKEN not configured');
-  }
-
-  const url = `${BASE_URL}/chats/${chatId}/read`;
+  const url = `${baseUrl()}/chats/${chatId}/read`;
 
   console.log(`[linq] Marking chat ${chatId} as read`);
 
   const response = await fetch(url, {
     method: 'POST',
     headers: {
-      'Authorization': `Bearer ${API_TOKEN}`,
+      'Authorization': `Bearer ${requireToken()}`,
     },
   });
 
@@ -281,18 +264,14 @@ export async function markAsRead(chatId: string): Promise<void> {
 }
 
 export async function startTyping(chatId: string): Promise<void> {
-  if (!API_TOKEN) {
-    throw new Error('LINQ_API_TOKEN not configured');
-  }
-
-  const url = `${BASE_URL}/chats/${chatId}/typing`;
+  const url = `${baseUrl()}/chats/${chatId}/typing`;
 
   console.log(`[linq] Starting typing indicator for chat ${chatId}`);
 
   const response = await fetch(url, {
     method: 'POST',
     headers: {
-      'Authorization': `Bearer ${API_TOKEN}`,
+      'Authorization': `Bearer ${requireToken()}`,
     },
   });
 
@@ -306,18 +285,14 @@ export async function startTyping(chatId: string): Promise<void> {
 }
 
 export async function stopTyping(chatId: string): Promise<void> {
-  if (!API_TOKEN) {
-    throw new Error('LINQ_API_TOKEN not configured');
-  }
-
-  const url = `${BASE_URL}/chats/${chatId}/typing`;
+  const url = `${baseUrl()}/chats/${chatId}/typing`;
 
   console.log(`[linq] Stopping typing indicator for chat ${chatId}`);
 
   const response = await fetch(url, {
     method: 'DELETE',
     headers: {
-      'Authorization': `Bearer ${API_TOKEN}`,
+      'Authorization': `Bearer ${requireToken()}`,
     },
   });
 
@@ -351,11 +326,7 @@ export async function sendReaction(
   reaction: Reaction,
   operation: 'add' | 'remove' = 'add'
 ): Promise<SendReactionResponse> {
-  if (!API_TOKEN) {
-    throw new Error('LINQ_API_TOKEN not configured');
-  }
-
-  const url = `${BASE_URL}/messages/${messageId}/reactions`;
+  const url = `${baseUrl()}/messages/${messageId}/reactions`;
 
   const isCustom = reaction.type === 'custom';
   const displayName = isCustom ? (reaction as { type: 'custom'; emoji: string }).emoji : reaction.type;
@@ -373,7 +344,7 @@ export async function sendReaction(
   const response = await fetch(url, {
     method: 'POST',
     headers: {
-      'Authorization': `Bearer ${API_TOKEN}`,
+      'Authorization': `Bearer ${requireToken()}`,
       'Content-Type': 'application/json',
     },
     body: JSON.stringify(body),

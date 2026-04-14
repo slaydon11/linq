@@ -1,4 +1,5 @@
 import { Request, Response } from 'express';
+import { env } from '../env.js';
 import {
   WebhookEvent,
   isMessageReceivedEvent,
@@ -18,11 +19,20 @@ export interface MessageHandler {
 }
 
 export function createWebhookHandler(onMessage: MessageHandler) {
-  const botNumbers = process.env.LINQ_AGENT_BOT_NUMBERS?.split(',').map(p => p.trim()).filter(Boolean) || [];
-  const ignoredSenders = process.env.IGNORED_SENDERS?.split(',').map(p => p.trim()).filter(Boolean) || [];
-  const allowedSenders = process.env.ALLOWED_SENDERS?.split(',').map(p => p.trim()).filter(Boolean) || [];
-
   return async (req: Request, res: Response) => {
+    const botNumbers = (env('LINQ_AGENT_BOT_NUMBERS') || '')
+      .split(',')
+      .map((p) => p.trim())
+      .filter(Boolean);
+    const ignoredSenders = (env('IGNORED_SENDERS') || '')
+      .split(',')
+      .map((p) => p.trim())
+      .filter(Boolean);
+    const allowedSenders = (env('ALLOWED_SENDERS') || '')
+      .split(',')
+      .map((p) => p.trim())
+      .filter(Boolean);
+
     const event = req.body as WebhookEvent;
 
     const pstTime = new Date().toLocaleString('en-US', { timeZone: 'America/Los_Angeles', hour12: false });

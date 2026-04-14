@@ -1,6 +1,6 @@
-import 'dotenv/config';
 import path from 'node:path';
 import express from 'express';
+import { ensureEnvLoaded, env } from './env.js';
 import { createWebhookHandler } from './webhook/handler.js';
 import { markAsRead, sendMessage, startTyping, stopTyping } from './linq/client.js';
 import { runAssistant } from './assistant/dispatch.js';
@@ -13,18 +13,23 @@ function cleanResponse(text: string): string {
 }
 
 function publicBaseUrl(): string {
-  const explicit = process.env.PUBLIC_BASE_URL?.trim();
+  const explicit = env('PUBLIC_BASE_URL');
   if (explicit) {
     return explicit.replace(/\/$/, '');
   }
 
-  const railwayHost = process.env.RAILWAY_PUBLIC_DOMAIN?.trim();
+  const railwayHost = env('RAILWAY_PUBLIC_DOMAIN');
   if (railwayHost) {
     const host = railwayHost.replace(/^https?:\/\//, '').replace(/\/$/, '');
     return `https://${host}`;
   }
 
-  const port = process.env.PORT || '3000';
+  const renderUrl = env('RENDER_EXTERNAL_URL');
+  if (renderUrl) {
+    return renderUrl.replace(/\/$/, '');
+  }
+
+  const port = env('PORT') || '3000';
   return `http://localhost:${port}`.replace(/\/$/, '');
 }
 
@@ -53,7 +58,7 @@ app.get('/health', (_req, res) => {
 });
 
 app.post('/api/chat', async (req, res) => {
-  const shared = process.env.UI_SHARED_SECRET?.trim();
+  const shared = env('UI_SHARED_SECRET');
   if (shared) {
     const got = String(req.get('x-ui-secret') || '').trim();
     if (got !== shared) {
@@ -140,11 +145,13 @@ app.post(
   }),
 );
 
-const PORT = Number(process.env.PORT || 3000);
+const PORT = Number(env('PORT') || process.env.PORT || 3000);
 
 async function main() {
+  ensureEnvLoaded();
+
   const isProd = process.env.NODE_ENV === 'production';
-  if (!isProd && !process.env.PUBLIC_BASE_URL?.trim() && !process.env.RAILWAY_PUBLIC_DOMAIN?.trim()) {
+  if (!isProd && !env('PUBLIC_BASE_URL') && !env('RAILWAY_PUBLIC_DOMAIN') && !env('RENDER_EXTERNAL_URL')) {
     const ngrok = await detectNgrokUrl();
     if (ngrok) {
       process.env.PUBLIC_BASE_URL = ngrok;
@@ -152,7 +159,11 @@ async function main() {
     }
   }
 
-  const host = process.env.LISTEN_HOST || '0.0.0.0';
+  console.log(
+    `[env] LINQ_API_TOKEN: ${Boolean(env('LINQ_API_TOKEN'))} | ANTHROPIC_API_KEY: ${Boolean(env('ANTHROPIC_API_KEY'))} | ASSISTANT_WEBHOOK_URL: ${Boolean(env('ASSISTANT_WEBHOOK_URL'))}`,
+  );
+
+  const host = env('LISTEN_HOST') || process.env.LISTEN_HOST || '0.0.0.0';
   app.listen(PORT, host, () => {
     console.log(
       [

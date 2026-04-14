@@ -1,4 +1,5 @@
 import Anthropic from '@anthropic-ai/sdk';
+import { env } from '../env.js';
 import type { ExtractedMedia } from '../webhook/types.js';
 import type { MessageService } from '../webhook/handler.js';
 
@@ -55,9 +56,9 @@ export async function runAssistant(inbound: LinqInbound): Promise<string[]> {
     return ['Conversation cleared.'];
   }
 
-  const downstream = process.env.ASSISTANT_WEBHOOK_URL?.trim();
+  const downstream = env('ASSISTANT_WEBHOOK_URL');
   if (downstream) {
-    const secret = process.env.ASSISTANT_WEBHOOK_SECRET?.trim();
+    const secret = env('ASSISTANT_WEBHOOK_SECRET');
     const headers: Record<string, string> = {
       'content-type': 'application/json',
       'x-linq-chat-id': inbound.chatId,
@@ -100,7 +101,7 @@ export async function runAssistant(inbound: LinqInbound): Promise<string[]> {
     return parseDownstreamPayload(parsed);
   }
 
-  const anthropicKey = process.env.ANTHROPIC_API_KEY?.trim();
+  const anthropicKey = env('ANTHROPIC_API_KEY');
   if (!anthropicKey) {
     return [
       'This Linq bridge is running without ASSISTANT_WEBHOOK_URL and without ANTHROPIC_API_KEY.\n\n' +
@@ -135,7 +136,7 @@ export async function runAssistant(inbound: LinqInbound): Promise<string[]> {
 
   h.push({ role: 'user', content: userContent });
 
-  const model = process.env.ANTHROPIC_MODEL?.trim() || 'claude-sonnet-4-20250514';
+  const model = env('ANTHROPIC_MODEL') || 'claude-sonnet-4-20250514';
 
   const resp = await client.messages.create({
     model,

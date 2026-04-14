@@ -11,7 +11,7 @@
   "scripts": {
     "dev": "tsx watch src/index.ts",
     "build": "tsc",
-    "start": "node dist/index.js",
+    "start": "node --import dotenv/config dist/index.js",
     "tunnel:ngrok": "ngrok http 3000",
     "tunnel:cloudflare": "cloudflared tunnel --url http://localhost:3000",
     "tunnel:lt": "node scripts/localtunnel.mjs"

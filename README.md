@@ -139,6 +139,7 @@ See `.env.example` for the full list. The important ones:
 
 ## Notes
 
+- **Render env vars**: this app resolves secrets through `src/env.ts` (trimmed `process.env`, optional [Render secret files](https://render.com/docs/configure-environment-variables#secret-files) at `/etc/secrets/<NAME>`). Boot logs include masked booleans: `LINQ_API_TOKEN`, `ANTHROPIC_API_KEY`, `ASSISTANT_WEBHOOK_URL`.
 - **Security**: treat `LINQ_API_TOKEN` and any downstream secrets like production credentials; do not commit `.env`.
 - **Reference clone**: a shallow clone of `granola-agent` may exist at `../granola-agent-reference` for diffing upstream changes; it is not required at runtime.
 
