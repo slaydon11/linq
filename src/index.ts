@@ -1,6 +1,6 @@
 import path from 'node:path';
 import express from 'express';
-import { ensureEnvLoaded, env } from './env.js';
+import { ensureEnvLoaded, env, envAnthropicApiKey } from './env.js';
 import { createWebhookHandler } from './webhook/handler.js';
 import { markAsRead, sendMessage, startTyping, stopTyping } from './linq/client.js';
 import { runAssistant } from './assistant/dispatch.js';
@@ -160,7 +160,7 @@ async function main() {
   }
 
   console.log(
-    `[env] LINQ_API_TOKEN: ${Boolean(env('LINQ_API_TOKEN'))} | ANTHROPIC_API_KEY: ${Boolean(env('ANTHROPIC_API_KEY'))} | ASSISTANT_WEBHOOK_URL: ${Boolean(env('ASSISTANT_WEBHOOK_URL'))}`,
+    `[env] LINQ_API_TOKEN: ${Boolean(env('LINQ_API_TOKEN'))} | anthropic: ${Boolean(envAnthropicApiKey())} | ASSISTANT_WEBHOOK_URL: ${Boolean(env('ASSISTANT_WEBHOOK_URL'))}`,
   );
 
   const host = env('LISTEN_HOST') || process.env.LISTEN_HOST || '0.0.0.0';

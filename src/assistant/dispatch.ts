@@ -1,5 +1,5 @@
 import Anthropic from '@anthropic-ai/sdk';
-import { env } from '../env.js';
+import { env, envAnthropicApiKey } from '../env.js';
 import type { ExtractedMedia } from '../webhook/types.js';
 import type { MessageService } from '../webhook/handler.js';
 
@@ -101,12 +101,14 @@ export async function runAssistant(inbound: LinqInbound): Promise<string[]> {
     return parseDownstreamPayload(parsed);
   }
 
-  const anthropicKey = env('ANTHROPIC_API_KEY');
+  const anthropicKey = envAnthropicApiKey();
   if (!anthropicKey) {
     return [
-      'This Linq bridge is running without ASSISTANT_WEBHOOK_URL and without ANTHROPIC_API_KEY.\n\n' +
+      'This app is running without a usable Anthropic API key (no ASSISTANT_WEBHOOK_URL and no ' +
+        'ANTHROPIC_API_KEY / ANTHROPIC_AUTH_TOKEN in the runtime environment or /etc/secrets).\n\n' +
         'Set ASSISTANT_WEBHOOK_URL to your existing assistant HTTP endpoint (recommended), ' +
-        'or set ANTHROPIC_API_KEY for a lightweight fallback chat.',
+        'or set ANTHROPIC_API_KEY for a lightweight fallback chat. On Render, attach the secret to ' +
+        'this service for runtime (not build-only).',
     ];
   }
 
